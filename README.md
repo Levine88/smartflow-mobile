@@ -78,3 +78,26 @@ Rồi build/sync lại iOS.
   Yahoo quoteSummary/crumb; trên thiết bị sẽ hiển thị trống. Muốn đầy đủ, nhập **địa chỉ server**
   ở màn hình chính (ví dụ `http://192.168.1.10:8787`) — khi đó app chuyển toàn bộ API sang server đó.
 - Dữ liệu chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.
+---
+
+## Build .ipa tự động (một lệnh)
+
+### Chuẩn bị 1 lần
+```powershell
+setx CODEMAGIC_API_TOKEN "TOKEN_CODEMAGIC_CUA_BAN"
+```
+Mở PowerShell mới để nhận biến. (Token lấy ở Codemagic → Settings → Integrations → API tokens.)
+
+### Dùng
+```powershell
+# Build commit hiện tại trên main
+.\build_ipa.ps1
+
+# Commit + push thay đổi rồi build
+.\build_ipa.ps1 -Push -Message "sua giao dien"
+
+# Đổi nơi lưu file
+.\build_ipa.ps1 -OutFile "D:\ipa\SmartFlow.ipa"
+```
+Kết quả mặc định: `dist\SmartFlow-unsigned.ipa`.
+Cài lên iPhone: **Sideloadly / AltStore / TrollStore** (nhớ xoá app cũ trước).

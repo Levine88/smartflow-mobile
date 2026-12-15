@@ -5,4 +5,5 @@ ios/App/build/
 ios/App/App/public/
 ios/App/App.xcworkspace/xcuserdata/
 ios/App/App.xcodeproj/xcuserdata/
+dist/
 .DS_Store
