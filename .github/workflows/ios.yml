@@ -8,7 +8,8 @@ on:
 
 jobs:
   ios:
-    runs-on: macos-14
+    # macOS 13 = Intel x64; tránh runner arm64 "macos-14-arm64-us-default" không được hỗ trợ
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
