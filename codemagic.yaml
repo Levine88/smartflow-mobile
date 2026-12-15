@@ -6,25 +6,17 @@ workflows:
     environment:
       node: 20
       xcode: latest
-      cocoapods: default
     scripts:
       - name: Install JS dependencies
         script: npm install
-      - name: Add / sync iOS platform
+      - name: Add / sync iOS platform (Capacitor 9 SPM)
         script: |
           npx cap add ios || true
           npx cap sync ios
-      - name: Enforce iOS deployment target 15.0
-        script: |
-          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj || true
-          sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/" ios/App/Podfile || true
-          cd ios/App
-          pod install
-          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" Pods/Pods.xcodeproj/project.pbxproj || true
       - name: Build unsigned app
         script: |
           cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App \
+          xcodebuild -project App.xcodeproj -scheme App \
             -configuration Release -sdk iphoneos \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
