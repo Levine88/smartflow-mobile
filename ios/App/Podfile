@@ -21,7 +21,7 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
-  # Ép toàn bộ Pod target lên iOS 15.0 (Xcode mới không nhận 13.0)
+  # Force every Pod target to iOS 15.0 (newer Xcode rejects 13.0)
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
       config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
