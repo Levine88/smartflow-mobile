@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartFlow</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e0a1f">
+<link rel="manifest" href="pwa.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 600px at 50% -10%, #2a1a4d, #0e0a1f 60%);
+    color: #e8e3f7; font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .wrap { width: 100%; max-width: 420px; text-align: center; }
+  .logo { width: 84px; height: 84px; margin: 0 auto 16px; border-radius: 22px; background: #131722;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 30px; color: #22c55e;
+    border: 1px solid #2c1e4d; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: .3px; }
+  .sub { color: #a99fc8; margin: 0 0 26px; font-size: 14px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none;
+    padding: 16px; border-radius: 14px; font-weight: 700; font-size: 16px; margin-bottom: 12px;
+    border: 1px solid #2c1e4d; transition: transform .1s; }
+  .btn:active { transform: scale(.98); }
+  .us { background: linear-gradient(180deg, #1c2b4a, #16233d); color: #cfe1ff; }
+  .vn { background: linear-gradient(180deg, #4a1c1c, #3d1616); color: #ffd9d9; }
+  .set { margin-top: 22px; text-align: left; background: rgba(255,255,255,.03); border: 1px solid #2c1e4d;
+    border-radius: 12px; padding: 12px 14px; }
+  .set summary { cursor: pointer; color: #a99fc8; font-size: 13px; }
+  .set p { color: #8377a6; font-size: 12px; line-height: 1.5; }
+  .set input { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #2c1e4d;
+    background: #120c26; color: #e8e3f7; font-size: 13px; margin-bottom: 6px; }
+  .set label { display: block; font-size: 11px; color: #8377a6; margin: 8px 0 3px; }
+  .set button { width: 100%; padding: 9px; border-radius: 8px; border: 0; background: #f0a202; color: #111;
+    font-weight: 700; font-size: 13px; }
+  .note { margin-top: 18px; color: #6f6490; font-size: 11px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">SF</div>
+    <h1>SmartFlow</h1>
+    <p class="sub">Chọn thị trường</p>
+    <a class="btn us" href="us/index.html">🇺🇸 Thị trường Mỹ</a>
+    <a class="btn vn" href="vn/index.html">🇻🇳 Thị trường Việt Nam</a>
+
+    <details class="set">
+      <summary>Cài đặt máy chủ (tùy chọn)</summary>
+      <p>Mặc định app tự lấy dữ liệu từ Internet. Nếu muốn dùng server SmartFlow trên máy tính, nhập địa chỉ server:</p>
+      <label>Server Mỹ (cổng 8787)</label>
+      <input id="srvUs" placeholder="http://192.168.1.10:8787">
+      <label>Server Việt Nam (cổng 8790)</label>
+      <input id="srvVn" placeholder="http://192.168.1.10:8790">
+      <button id="save">Lưu</button>
+    </details>
+
+    <div class="note">Dữ liệu: SSI iBoard (VN) · Yahoo Finance &amp; TradingView (Mỹ) · Wikipedia/Commons.<br>Chỉ dùng cho mục đích tham khảo, không phải khuyến nghị đầu tư.</div>
+  </div>
+<script>
+  (function () {
+    function load(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+    var us = document.getElementById("srvUs"), vn = document.getElementById("srvVn");
+    us.value = load("sf_server_us"); vn.value = load("sf_server_vn");
+    document.getElementById("save").onclick = function () {
+      try {
+        if (us.value.trim()) localStorage.setItem("sf_server_us", us.value.trim()); else localStorage.removeItem("sf_server_us");
+        if (vn.value.trim()) localStorage.setItem("sf_server_vn", vn.value.trim()); else localStorage.removeItem("sf_server_vn");
+      } catch (e) {}
+      this.textContent = "Đã lưu ✓";
+      var b = this; setTimeout(function () { b.textContent = "Lưu"; }, 1500);
+    };
+    try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js"); } catch (e) {}
+  })();
+</script>
+</body>
+</html>

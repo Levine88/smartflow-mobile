@@ -1,0 +1,52 @@
+<!doctype html>
+<html data-market="us" lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartFlow · Bảng theo dõi thị trường Mỹ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23000000'/><path d='M5 22l6-7 5 4 4-6 7 5' fill='none' stroke='%234c8dff' stroke-width='2.5' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="styles.css?v=20261204d">
+<script>
+  try {
+    if (localStorage.getItem("sf_theme") === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  } catch (e) {}
+</script>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e0a1f">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="../pwa.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<script src="../native-api.js"></script>
+<script>try{if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js');}}catch(e){}</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="dot"></span>SmartFlow <small>· thị trường Mỹ</small></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="top-right">
+    <div class="search-box">
+      <span class="ico">⌕</span>
+      <input id="searchInput" placeholder="Tìm mã: AAPL, SPY…" autocomplete="off">
+      <div class="search-results" id="searchResults" style="display:none"></div>
+    </div>
+    <span class="pill" id="mktStatus"><span class="dot"></span><span>…</span></span>
+    <button class="btn theme-btn" id="themeBtn" title="Chuyển giao diện sáng/tối" aria-label="Chuyển giao diện sáng/tối">☀</button>
+    <button class="btn" id="aiCfgBtn" title="Cấu hình AI giải thích">✨</button>
+    <button class="btn" id="refreshBtn" title="Tải lại ngay">↻</button>
+    <span class="tag nowrap" id="countdown">–</span>
+  </div>
+</header>
+
+<main id="view"><div class="loading"><span class="spinner"></span> Đang tải dữ liệu thị trường…</div></main>
+<div id="modalRoot"></div>
+
+<script src="chart.js?v=20261204d"></script>
+<script src="tvchart.js?v=20261204d"></script>
+<script src="app.js?v=20261204d"></script>
+</body>
+</html>
