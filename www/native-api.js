@@ -22,10 +22,50 @@
   var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
     "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
   var cache = {};
+  var LS_PREFIX = "sfc:";
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
 
-  function cGet(k, ttl) { var e = cache[k]; return (e && Date.now() - e.t < ttl) ? e.v : null; }
-  function cSet(k, v) { cache[k] = { t: Date.now(), v: v }; return v; }
+  // Cache RAM + localStorage (bền qua khởi động lại)
+  function cGet(k, ttl) {
+    var e = cache[k];
+    if (e && Date.now() - e.t < ttl) return e.v;
+    try {
+      var raw = localStorage.getItem(LS_PREFIX + k);
+      if (raw) {
+        var r = JSON.parse(raw);
+        if (r && Date.now() - r.t < ttl) { cache[k] = r; return r.v; }
+      }
+    } catch (e2) {}
+    return null;
+  }
+  function cGetAny(k) {
+    var e = cache[k];
+    if (e) return e.v;
+    try {
+      var raw = localStorage.getItem(LS_PREFIX + k);
+      if (raw) { var r = JSON.parse(raw); cache[k] = r; return r.v; }
+    } catch (e2) {}
+    return null;
+  }
+  function cSet(k, v) {
+    var rec = { t: Date.now(), v: v };
+    cache[k] = rec;
+    try {
+      localStorage.setItem(LS_PREFIX + k, JSON.stringify(rec));
+    } catch (e) {
+      // Hết quota: xoá bớt cache cũ rồi thử lại
+      try {
+        var keys = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (key && key.indexOf(LS_PREFIX) === 0) keys.push(key);
+        }
+        keys.slice(0, Math.max(1, Math.floor(keys.length / 3))).forEach(function (kk) { localStorage.removeItem(kk); });
+        localStorage.setItem(LS_PREFIX + k, JSON.stringify(rec));
+      } catch (e3) {}
+    }
+    return v;
+  }
   function num(v) { var x = parseFloat(v); return isFinite(x) ? x : null; }
   function rnd(v, d) { return v == null ? null : Math.round(v * Math.pow(10, d)) / Math.pow(10, d); }
   function fold(s) {
@@ -35,8 +75,18 @@
   }
   function isoNow() { return new Date().toISOString().slice(0, 19); }
 
+  var _httpPlugin = null, _httpTried = false;
   function capHttp() {
-    return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp) || null;
+    if (_httpTried) return _httpPlugin;
+    _httpTried = true;
+    var Cap = window.Capacitor;
+    if (!Cap) return null;
+    try {
+      if (Cap.Plugins && Cap.Plugins.CapacitorHttp) { _httpPlugin = Cap.Plugins.CapacitorHttp; }
+      else if (typeof Cap.registerPlugin === "function") { _httpPlugin = Cap.registerPlugin("CapacitorHttp"); }
+    } catch (e) { _httpPlugin = null; }
+    try { window.SF_HTTP_MODE = _httpPlugin ? "native" : "fetch"; } catch (e) {}
+    return _httpPlugin;
   }
 
   async function req(url, opts) {
@@ -207,7 +257,9 @@
   async function vnUniverse(force) {
     var hit = cache.vnuni;
     if (!force && hit && Date.now() - hit.t < 30000) return hit.v;
-    var d = await req(VN_SSI + "/stock");
+    var d;
+    try { d = await req(VN_SSI + "/stock"); }
+    catch (e) { var st = cGetAny("vnuni"); if (st) return st; throw e; }
     var arr = (d && d.data) || [];
     var keep = {};
     for (var i = 0; i < arr.length; i++) {
@@ -293,7 +345,9 @@
     var key = "vnidx:" + sym, hit = cGet(key, 120000);
     if (hit) return hit;
     var now = Math.floor(Date.now() / 1000), start = now - 420 * 86400;
-    var d = await req(VN_HIST + "?resolution=1D&symbol=" + encodeURIComponent(sym) + "&from=" + start + "&to=" + now);
+    var d;
+    try { d = await req(VN_HIST + "?resolution=1D&symbol=" + encodeURIComponent(sym) + "&from=" + start + "&to=" + now); }
+    catch (e) { var st = cGetAny(key); if (st) return st; throw e; }
     var c = (((d || {}).data || {}).c || []).filter(function (v) { return v != null; });
     if (!c.length) return null;
     var last = c[c.length - 1], prev = c.length > 1 ? c[c.length - 2] : last, win = c.slice(-252);
@@ -311,7 +365,9 @@
     else if (range === "5d") days = 10; else if (range === "1mo") days = 45; else if (range === "3mo") days = 100;
     else if (range === "6mo") days = 200; else if (range === "2y") days = 750; else if (range === "5y" || range === "all") days = 1850;
     var start = now - days * 86400;
-    var d = await req(VN_HIST + "?resolution=" + res + "&symbol=" + encodeURIComponent(sym) + "&from=" + start + "&to=" + now);
+    var d;
+    try { d = await req(VN_HIST + "?resolution=" + res + "&symbol=" + encodeURIComponent(sym) + "&from=" + start + "&to=" + now); }
+    catch (e) { var st = cGetAny(key); if (st) return st; throw e; }
     var data = (d || {}).data || {};
     var t = data.t || [], o = data.o || [], h = data.h || [], l = data.l || [], c = data.c || [], v = data.v || [];
     var n = Math.min(t.length, o.length, h.length, l.length, c.length);
@@ -404,7 +460,9 @@
     if (hit) return hit;
     var u = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) +
       "?range=" + encodeURIComponent(range) + "&interval=" + encodeURIComponent(interval) + "&includePrePost=false&events=div%2Csplit";
-    var d = await req(u);
+    var d;
+    try { d = await req(u); }
+    catch (e) { var st = cGetAny(key); if (st) return st; throw e; }
     var r = d && d.chart && d.chart.result && d.chart.result[0];
     if (!r) return null;
     var ts = r.timestamp || [], q = (r.indicators && r.indicators.quote && r.indicators.quote[0]) || {};
@@ -419,7 +477,10 @@
     if (hit) return hit;
     var body = { filter: [], options: { lang: "en" }, markets: ["america"], symbols: { query: { types: [] }, tickers: [] },
       columns: TV_COLUMNS, sort: { sortBy: "market_cap_basic", sortOrder: "desc" }, range: [0, 22000] };
-    var d = await req(TV_URL, { method: "POST", data: body, headers: { "Content-Type": "application/json", Origin: "https://www.tradingview.com", Referer: "https://www.tradingview.com/" } });
+    var d;
+    try {
+      d = await req(TV_URL, { method: "POST", data: body, headers: { "Content-Type": "application/json", Origin: "https://www.tradingview.com", Referer: "https://www.tradingview.com/" } });
+    } catch (e) { var st = cGetAny("usco"); if (st) return st; throw e; }
     var rows = [];
     ((d && d.data) || []).forEach(function (item) {
       var a = item.d || [];
@@ -631,11 +692,19 @@
     return null;
   }
   async function profilePayload(sym, name, market) {
-    var w = await wikiExtract(name || sym, market);
-    var prods = await profileProducts(sym, market);
-    return { description_vi: (w && w.text) || "", lang: (w && w.lang) || "vi",
+    var key = "profx:" + market + ":" + sym;
+    var hit = cGet(key, 7 * 86400000);
+    if (hit) return hit;
+    var w = null, prods = [];
+    try { w = await wikiExtract(name || sym, market); } catch (e) {}
+    try { prods = await profileProducts(sym, market); } catch (e) {}
+    var out = {
+      description_vi: (w && w.text) || "",
+      lang: (w && w.lang) || "vi",
       url: w ? ("https://" + w.lang + ".wikipedia.org/wiki/" + encodeURIComponent(String(w.title).replace(/ /g, "_"))) : "",
-      products: prods };
+      products: prods,
+    };
+    return cSet(key, out);
   }
 
   // ============================================================ ROUTER
