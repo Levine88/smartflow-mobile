@@ -26,10 +26,11 @@ function copyDir(src, dst) {
 const INJECT = `
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0e0a1f">
+<meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="../pwa.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../mobile.css">
 <script src="../native-api.js"></script>
 <script>try{if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js');}}catch(e){}</script>`;
 
@@ -37,6 +38,9 @@ function rewriteIndex(file, market) {
   let h = fs.readFileSync(file, "utf8");
   // /styles.css -> styles.css ; /app.js -> app.js (giữ nguyên https://)
   h = h.replace(/(\b(?:href|src)=")\/(?!\/)/g, "$1");
+  // viewport-fit=cover cho safe-area iPhone
+  h = h.replace(/(<meta\s+name="viewport"\s+content="[^"]*)"/i, (m, p1) =>
+    /viewport-fit/.test(p1) ? m : p1 + ", viewport-fit=cover\"");
   // thêm data-market
   h = h.replace(/<html\b([^>]*)>/i, (m, attrs) =>
     /data-market=/.test(attrs) ? m : `<html data-market="${market}"${attrs}>`);

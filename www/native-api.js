@@ -12,6 +12,13 @@
 
   var MARKET = (document.documentElement.getAttribute("data-market") ||
     (location.pathname.indexOf("/us") >= 0 ? "us" : "vn")).toLowerCase();
+  // Mặc định theo giao diện sáng/tối của iOS (nếu người dùng chưa tự chọn)
+  try {
+    if (!localStorage.getItem("sf_theme")) {
+      var prefersDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      localStorage.setItem("sf_theme", prefersDark ? "dark" : "light");
+    }
+  } catch (e) {}
   var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
     "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
   var cache = {};

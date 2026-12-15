@@ -1,0 +1,281 @@
+/* =========================================================================
+   SmartFlow Mobile — giao diện iOS (iPhone 15 Pro Max, 430×932pt)
+   Font hệ thống SF, màu hệ thống iOS, safe-area, tối ưu dọc.
+   File này nạp SAU styles.css của app nên ghi đè trực tiếp.
+   ========================================================================= */
+
+:root {
+  --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", system-ui, sans-serif;
+  --ios-mono: ui-monospace, "SF Mono", "Menlo", "Courier New", monospace;
+  --mono: var(--ios-mono);
+  --radius: 12px;
+
+  /* iOS dark system colors */
+  --bg: #000000;
+  --panel: #1c1c1e;
+  --panel-2: #2c2c2e;
+  --panel-3: #3a3a3c;
+  --border: #38383a;
+  --text: #ffffff;
+  --muted: #8e8e93;
+  --muted-2: #636366;
+  --accent: #0a84ff;
+  --up: #30d158;
+  --down: #ff453a;
+  --hover: #2c2c2e;
+  --inset: #1c1c1e;
+  --header-bg: rgba(0, 0, 0, 0.78);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --chart-bg: #000000;
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-axis: #8e8e93;
+  --chart-text: #ffffff;
+  --tag-bg: #3a3a3c;
+  --tag-text: #ffffff;
+  --tooltip-bg: #1c1c1e;
+  --tooltip-border: #38383a;
+  --tooltip-text: #ffffff;
+}
+
+html[data-theme="light"] {
+  --bg: #f2f2f7;
+  --panel: #ffffff;
+  --panel-2: #f2f2f7;
+  --panel-3: #e5e5ea;
+  --border: #d1d1d6;
+  --text: #000000;
+  --muted: #8e8e93;
+  --muted-2: #aeaeb2;
+  --accent: #007aff;
+  --up: #34c759;
+  --down: #ff3b30;
+  --hover: #f2f2f7;
+  --inset: #ffffff;
+  --header-bg: rgba(242, 242, 247, 0.86);
+  --overlay: rgba(0, 0, 0, 0.35);
+  --chart-bg: #ffffff;
+  --chart-grid: rgba(0, 0, 0, 0.08);
+  --chart-axis: #8e8e93;
+  --chart-text: #000000;
+  --tag-bg: #e5e5ea;
+  --tag-text: #000000;
+  --tooltip-bg: #ffffff;
+  --tooltip-border: #d1d1d6;
+  --tooltip-text: #000000;
+}
+
+/* ---------------------------------------------------------------- base */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html, body, button, input, select, textarea,
+h1, h2, h3, h4, table, .brand, .btn, .chip, .pill, nav.tabs button {
+  font-family: var(--ios-font) !important;
+}
+body {
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+button, .chip, nav.tabs button, .btn, a {
+  touch-action: manipulation;
+}
+input, select, textarea {
+  font-size: 16px !important; /* tránh iOS tự zoom khi focus */
+}
+::-webkit-scrollbar { width: 0; height: 0; }
+
+/* ---------------------------------------------------------------- header */
+header.top {
+  position: sticky;
+  top: 0;
+  flex-wrap: wrap;
+  gap: 6px 10px !important;
+  padding-top: calc(env(safe-area-inset-top, 20px) + 8px) !important;
+  padding-bottom: 8px !important;
+  padding-left: max(12px, env(safe-area-inset-left)) !important;
+  padding-right: max(12px, env(safe-area-inset-right)) !important;
+  background: var(--header-bg) !important;
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 0.5px solid var(--border) !important;
+}
+.brand { font-size: 17px; letter-spacing: -.2px; }
+.brand small { display: none !important; }
+.brand .dot { width: 9px; height: 9px; }
+nav.tabs {
+  order: 3;
+  flex-basis: 100%;
+  margin: 0 -2px;
+  gap: 4px;
+}
+nav.tabs button {
+  padding: 9px 13px !important;
+  font-size: 15px !important;
+  border-radius: 10px !important;
+  min-height: 38px;
+}
+nav.tabs button.active {
+  background: var(--accent) !important;
+  color: #fff !important;
+}
+.top-right { margin-left: auto; gap: 6px !important; }
+.pill { display: none !important; }
+.search-box input {
+  width: 158px !important;
+  padding: 9px 11px 9px 30px !important;
+  border-radius: 10px !important;
+  font-size: 16px !important;
+}
+.search-box .ico { top: 10px; }
+
+/* Ô tìm kiếm: app ẩn ở <1100px — đưa thành hàng riêng full-width */
+@media (max-width: 1100px) {
+  .top-right { display: contents !important; }
+  .brand { order: 1; }
+  .top-right .btn { order: 2; }
+  .theme-btn { margin-left: auto; }
+  nav.tabs { order: 3; }
+  .search-box {
+    display: block !important;
+    order: 4;
+    flex-basis: 100%;
+    margin: 4px 0 0;
+  }
+  .search-box input { width: 100% !important; }
+}
+.btn {
+  min-height: 44px;
+  padding: 10px 14px !important;
+  border-radius: 10px !important;
+  font-size: 15px !important;
+}
+.theme-btn { width: 44px !important; padding: 0 !important; }
+
+/* ---------------------------------------------------------------- spacing */
+#view, main {
+  padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 28px) !important;
+}
+#view > .section, #view > .vn-pad { padding-left: 12px !important; padding-right: 12px !important; }
+.card { border-radius: 14px !important; }
+.card.section { padding: 12px 12px 14px !important; }
+h3 { font-size: 16px !important; }
+.section-title { font-size: 17px !important; font-weight: 700 !important; }
+
+/* ---------------------------------------------------------------- tables */
+.tbl-wrap, .vn-table-wrap, .c-table-wrap {
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px !important;
+}
+.vn-table { min-width: 660px !important; font-size: 14px !important; }
+.vn-table tbody td { padding: 11px 9px !important; }
+.vn-table thead th { font-size: 12px !important; letter-spacing: 0; }
+.c-table { min-width: 580px !important; font-size: 14px !important; }
+.c-table tbody td { padding: 11px 9px !important; }
+.c-table thead th { font-size: 12px !important; }
+.tbl { font-size: 13.5px !important; }
+.tbl th, .tbl td { padding: 9px 8px !important; }
+
+/* giữ cột Mã dính trái khi cuộn ngang */
+.vn-table thead th:first-child, .vn-table tbody td:first-child,
+.c-table thead th:first-child, .c-table tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--panel) !important;
+  box-shadow: 1px 0 0 var(--border);
+}
+.vn-table thead th:first-child, .c-table thead th:first-child {
+  background: var(--panel-2) !important;
+  z-index: 3;
+}
+
+/* ẩn bớt cột phụ trên iPhone: VN bỏ Sàn/Ngành/Tag */
+@media (max-width: 640px) {
+  .vn-table thead th:nth-child(3), .vn-table tbody td:nth-child(3),
+  .vn-table thead th:nth-child(4), .vn-table tbody td:nth-child(4),
+  .vn-table thead th:nth-child(9), .vn-table tbody td:nth-child(9) {
+    display: none !important;
+  }
+  /* US bỏ Sàn/Ngành/Giá qua đêm/% qua đêm/KL/Vốn hoá */
+  .c-table thead th:nth-child(3), .c-table tbody td:nth-child(3),
+  .c-table thead th:nth-child(4), .c-table tbody td:nth-child(4),
+  .c-table thead th:nth-child(7), .c-table tbody td:nth-child(7),
+  .c-table thead th:nth-child(8), .c-table tbody td:nth-child(8),
+  .c-table thead th:nth-child(9), .c-table tbody td:nth-child(9),
+  .c-table thead th:nth-child(10), .c-table tbody td:nth-child(10) {
+    display: none !important;
+  }
+  .c-table { min-width: 540px !important; }
+  .vn-table { min-width: 620px !important; }
+}
+
+/* ---------------------------------------------------------------- grid */
+@media (max-width: 700px) {
+  .grid.g-3, .grid.g-2, .grid.g-auto { grid-template-columns: 1fr !important; }
+  .pt-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .fund-grid { grid-template-columns: 1fr !important; }
+  .fund-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* ---------------------------------------------------------------- modal */
+@media (max-width: 760px) {
+  .overlay {
+    padding: 0 !important;
+    background: var(--bg) !important;
+  }
+  .modal, .vn-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    padding: calc(env(safe-area-inset-top, 20px) + 10px) 14px
+      calc(env(safe-area-inset-bottom, 20px) + 18px) !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: none !important;
+  }
+  .modal-head { gap: 10px !important; }
+  .modal-head .sym { font-size: 24px !important; }
+  .modal-head .px { font-size: 24px !important; }
+  .vn-modal .vn-mhead { position: sticky; top: 0; z-index: 6; background: var(--panel); padding-bottom: 8px; }
+  .modal-head .btn { padding: 8px 12px !important; min-height: 38px; }
+}
+
+/* ---------------------------------------------------------------- misc */
+.chip { min-height: 38px; padding: 8px 13px !important; font-size: 14.5px !important; border-radius: 10px !important; }
+select.btn { min-height: 42px; }
+details summary { min-height: 40px; display: flex; align-items: center; }
+.profile-text { font-size: 15px !important; line-height: 1.6 !important; }
+.kv { font-size: 15px !important; padding: 9px 0 !important; }
+.note { font-size: 14px !important; line-height: 1.55; }
+
+/* nút chuyển US/VN + ⌂: to, chừa safe-area */
+#sf-mnav {
+  bottom: calc(env(safe-area-inset-bottom, 16px) + 12px) !important;
+  right: calc(env(safe-area-inset-right, 0px) + 10px) !important;
+  gap: 8px !important;
+}
+#sf-mnav a {
+  min-width: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* light theme: sửa vài màu hardcode tối của app */
+html[data-theme="light"] .c-table tbody td { border-top-color: var(--border) !important; }
+html[data-theme="light"] .c-table tbody tr:hover { background: var(--hover) !important; }
+html[data-theme="light"] .c-table .c-sym b { color: var(--text) !important; }
+html[data-theme="light"] .tvc-wrap,
+html[data-theme="light"] .tvc-card { background: var(--bg) !important; }
